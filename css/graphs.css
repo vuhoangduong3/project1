@@ -1,0 +1,145 @@
+/* Đồ thị SVG cho tất cả 4 phân hệ: Điều phối CPU, Semaphore, Đồng bộ hóa và Xử lý Bế tắc. */
+.graph-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 10px 18px;
+  background: #fbfdfc;
+  border-bottom: 1px solid #edf2ef;
+}
+.graph-legend { display: flex; gap: 16px; flex-wrap: wrap; }
+.graph-legend > span { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); font-size: 12px; }
+.legend-circle { width: 11px; height: 11px; border: 1.6px solid #0f766e; border-radius: 50%; background: #eaf6f3; display: inline-block; }
+.legend-square { width: 12px; height: 10px; border: 1.6px solid #6b819e; border-radius: 3px; background: #eff3fa; display: inline-block; }
+.legend-line { width: 18px; border-top: 2px solid #0f766e; display: inline-block; }
+.legend-line.dashed { border-top: 2px dashed #c98836; }
+.legend-line.danger { border-top: 2px solid #be123c; }
+
+.graph-focus-label { display: inline-flex; align-items: center; gap: 8px; color: var(--muted); font-size: 12px; }
+.graph-focus-label select {
+  border: 1px solid #d6dfdb;
+  border-radius: 6px;
+  padding: 4px 10px;
+  background: #fff;
+  font-size: 12px;
+  color: var(--text);
+}
+
+.graph-viewport {
+  overflow-x: auto;
+  background: #fcfefd;
+  scrollbar-width: thin;
+}
+.allocation-svg {
+  display: block;
+  width: 100%;
+  min-width: 620px;
+  height: auto;
+  stroke: none;
+  fill: none;
+  font-family: var(--font);
+}
+.allocation-svg text { text-anchor: middle; stroke: none; }
+.graph-row-label { text-anchor: start !important; font-size: 10.5px; letter-spacing: 1.3px; fill: #7f918a; font-weight: 600; }
+.wfg-subtitle { text-anchor: end !important; font-size: 11px; fill: #5f726b; font-weight: 500; }
+.wfg-subtitle.is-danger { fill: #be123c; font-weight: 600; }
+
+/* RAG & WFG */
+.graph-edge { transition: opacity .16s ease; }
+.graph-edge path.edge-casing { fill: none; stroke: #ffffff; stroke-width: 6; stroke-linecap: round; pointer-events: none; }
+.graph-edge path.edge-line, .graph-edge path:not(.edge-casing) { fill: none; stroke: #0f766e; stroke-width: 2; stroke-linecap: round; transition: stroke-width .15s ease; }
+.graph-edge rect { fill: #ffffff; stroke: #cce2da; stroke-width: 1.2; }
+.graph-edge text { font: 600 11px var(--mono); fill: #0f766e; }
+.graph-edge.is-highlighted path.edge-line { stroke-width: 2.8; }
+.graph-edge.requested path.edge-line { stroke: #c98836; stroke-width: 2; stroke-dasharray: 6 4; }
+.graph-edge.requested rect { fill: #fffdf8; stroke: #e6c68f; }
+.graph-edge.requested text { fill: #9c6216; font-size: 10.5px; }
+.graph-edge.wfg-edge path.edge-line { stroke-dasharray: none; }
+.graph-edge.blocked-edge path.edge-line { stroke: #be123c; stroke-width: 2.3; }
+.graph-edge.blocked-edge rect { fill: #fff5f6; stroke: #f0bcc4; }
+.graph-edge.blocked-edge text { fill: #be123c; }
+
+.graph-resource { cursor: pointer; outline: none; transition: opacity .16s ease; }
+.graph-resource .resource-card { transition: stroke-width .15s ease, filter .15s ease; }
+.graph-resource:hover .resource-card { filter: drop-shadow(0 3px 6px rgba(15, 42, 35, 0.1)); }
+.graph-resource .node-name { fill: #1e293b; font: 700 16px var(--mono); }
+.graph-resource .node-detail, .node-detail { fill: #5c6d67; font-size: 10.5px; font-weight: 500; }
+.order-badge { fill: #0f766e; font: 700 11px var(--mono); }
+
+.graph-process { cursor: pointer; outline: none; transition: opacity .16s ease; }
+.graph-process > circle:not(.process-halo) { fill: #ffffff; stroke: #334155; stroke-width: 1.9; transition: stroke-width .15s ease, fill .15s ease; }
+.graph-process .process-halo { fill: transparent; stroke: transparent; stroke-width: 2; transition: fill .15s ease, stroke .15s ease; }
+.graph-process .node-name { fill: #18221e; font: 700 14.5px var(--mono); }
+.graph-process .process-status { fill: #5d6c66; font: 500 11px var(--mono); }
+.graph-process.is-active > circle:not(.process-halo) { fill: #e6f6f1; stroke: #0f766e; stroke-width: 2.2; }
+.graph-process.is-active .node-name { fill: #0f5c55; }
+.graph-process.is-waiting > circle:not(.process-halo) { fill: #fffaf0; stroke: #c98836; stroke-width: 2; }
+.graph-process.is-waiting .process-halo { fill: #fef6e7; stroke: #f3dfb8; }
+.graph-process.is-waiting .node-name, .graph-process.is-waiting .process-status { fill: #9c6216; }
+.graph-process.is-blocked > circle:not(.process-halo) { fill: #fff1f2; stroke: #be123c; stroke-width: 2.2; }
+.graph-process.is-blocked .process-halo { fill: #ffe4e8; stroke: #f5bcc6; }
+.graph-process.is-blocked .node-name, .graph-process.is-blocked .process-status { fill: #be123c; }
+.graph-process:hover .process-halo, .graph-process.is-focused .process-halo { stroke: #0f766e; fill: #eaf6f3; }
+.graph-process:hover > circle:not(.process-halo), .graph-process.is-focused > circle:not(.process-halo) { stroke: #0f766e; stroke-width: 2.2; }
+.graph-dimmed { opacity: .13; }
+.graph-empty { font-size: 14px; fill: #7f918a; }
+
+/* GANTT CPU & SO SÁNH */
+.gantt-block { cursor: pointer; outline: none; }
+.gantt-block:hover rect, .gantt-block.is-focused rect { stroke: #18221e; stroke-width: 2; }
+.gantt-proc-label { fill: #ffffff; font: 600 13px var(--mono); }
+.gantt-queue-label { fill: rgba(255, 255, 255, 0.85); font: 500 10px var(--mono); }
+.gantt-idle-label { fill: #7d8f8a; font: 600 11px var(--mono); }
+.gantt-tick { fill: #5d6c66; font: 500 11px var(--mono); }
+.gantt-legend-item { cursor: pointer; }
+.gantt-legend-text { text-anchor: start !important; font: 500 11.5px var(--mono); fill: #364540; }
+
+/* INSPECTOR & BIỂU ĐỒ THANH */
+.graph-inspector {
+  min-height: 46px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 10px 18px;
+  background: #f9fbfa;
+  border-top: 1px solid #edf2ef;
+  color: var(--muted);
+  font-size: 12px;
+}
+.graph-inspector > svg { width: 14px; height: 14px; }
+.inspector-info { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+.inspector-info strong { color: var(--primary); font-family: var(--mono); }
+.inspector-waiting { color: var(--amber); font-weight: 500; }
+
+.usage-chart { padding: 8px 0 14px; overflow-x: auto; scrollbar-width: thin; }
+.usage-svg { width: 100%; min-width: 520px; height: auto; display: block; fill: none; stroke: none; font-family: var(--font); }
+.usage-name { fill: #364540; font: 600 13px var(--mono); text-anchor: start !important; }
+.usage-in-bar { fill: #ffffff; text-anchor: middle; font: 600 11.5px var(--mono); }
+.usage-remaining { fill: #697973; text-anchor: middle; font: 500 11.5px var(--mono); }
+.usage-value { fill: #5d6c66; font-size: 11.5px; text-anchor: start !important; }
+.usage-legend { display: flex; align-items: center; gap: 16px; padding: 0 20px; font-size: 11px; color: var(--subtle); }
+.usage-legend > span { display: inline-flex; align-items: center; gap: 6px; }
+.usage-legend i { width: 9px; height: 9px; border-radius: 2px; background: #0f766e; display: inline-block; }
+.usage-legend > span:nth-child(2) i { background: #e8edf2; }
+.usage-legend > span:last-child { margin-left: auto; }
+
+.process-details > summary {
+  list-style: none;
+  cursor: pointer;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 14px 18px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #364540;
+}
+.process-details > summary::-webkit-details-marker { display: none; }
+.process-details > summary > span { display: inline-flex; align-items: center; gap: 8px; }
+.process-details[open] > summary { border-bottom: 1px solid var(--line); }
+.details-chevron { width: 14px; height: 14px; transition: transform .2s; }
+.process-details[open] .details-chevron { transform: rotate(90deg); }

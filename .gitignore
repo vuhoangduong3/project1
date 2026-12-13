@@ -1,0 +1,8 @@
+# Báo cáo, tài liệu tham khảo và file tạm (không đẩy lên Git)
+docs/
+Slides.zip
+PLAN_*.md
+*.pdf
+*.tex
+.DS_Store
+Thumbs.db

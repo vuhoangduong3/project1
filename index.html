@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0f766e">
+  <meta name="description" content="Project 1 — Website mô phỏng Xử lý bế tắc (RAG, Wait-for Graph, Banker và Phòng ngừa bế tắc).">
+  <title>Project 1 — Mô phỏng Xử lý Bế tắc</title>
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/graphs.css">
+  <script src="js/simulation.js" defer></script>
+  <script src="js/graphs.js" defer></script>
+  <script src="js/app.js" defer></script>
+</head>
+<body>
+  <svg class="svg-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="i-terminal" viewBox="0 0 24 24"><path d="m5 7 5 5-5 5m8 0h6"/></symbol>
+    <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+    <symbol id="i-book" viewBox="0 0 24 24"><path d="M12 5v16m0-16C9 3 5 3 3 4v15c3-1 6-1 9 2 3-3 6-3 9-2V4c-2-1-6-1-9 1Z"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+    <symbol id="i-reset" viewBox="0 0 24 24"><path d="M3 10a9 9 0 1 1 2 8M3 4v6h6"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="m8 5 11 7-11 7Z"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="m12 3 8 3v6c0 5-8 9-8 9s-8-4-8-9V6l8-3Z"/><path d="m8 12 3 3 5-6"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+    <symbol id="i-chip" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="3"/><rect x="9" y="9" width="6" height="6" rx="1"/><path d="M9 3v3m6-3v3M9 18v3m6-3v3M3 9h3m-3 6h3m12-6h3m-3 6h3"/></symbol>
+    <symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 3 10 5-10 5L2 8l10-5Zm-9 9 9 5 9-5M3 16l9 5 9-5"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6m0-10v.01"/></symbol>
+    <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 3H5v18h14V8l-5-5Zm0 0v5h5M8 12h8m-8 4h5"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V4H4v12h4"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7"/></symbol>
+    <symbol id="i-warning" viewBox="0 0 24 24"><path d="m12 3 10 18H2L12 3Zm0 6v5m0 3v.01"/></symbol>
+  </svg>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand-btn" aria-label="Project 1">
+        <span class="brand-dot"></span>
+        <span class="brand-name">Project 1</span>
+      </div>
+      <nav class="top-nav" aria-label="Phân hệ mô phỏng">
+        <button type="button" class="active">Xử lý bế tắc</button>
+      </nav>
+      <div class="topbar-right">
+        <button class="button secondary compact" data-action="help"><svg><use href="#i-book"/></svg>Hướng dẫn</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="view-workspace" class="workspace-shell">
+    <section class="page-heading">
+      <div>
+        <h1>Xử lý bế tắc (Deadlock)</h1>
+        <p>Phát hiện bế tắc (RAG · Wait-for Graph), phòng tránh Banker và phòng ngừa bế tắc.</p>
+      </div>
+      <div class="heading-actions">
+        <button class="button secondary" data-action="examples"><svg><use href="#i-file"/></svg>Ví dụ mẫu</button>
+        <button class="button secondary" data-action="reset"><svg><use href="#i-reset"/></svg>Đặt lại</button>
+      </div>
+    </section>
+
+    <div class="workspace-grid">
+      <!-- BÊN TRÁI: ĐIỀU KHIỂN & NHẬP LỆNH -->
+      <section class="control-panel panel" aria-labelledby="control-title">
+        <div class="panel-heading">
+          <h2 id="control-title"><svg><use href="#i-terminal"/></svg>Bảng lệnh</h2>
+          <span class="small-label">CLI</span>
+        </div>
+        <div class="control-body">
+          <div id="mode-controls"></div>
+
+          <form id="command-form" class="command-editor">
+            <div class="terminal-heading">
+              <div class="terminal-dots" aria-hidden="true"><i></i><i></i><i></i></div>
+              <span>command line</span>
+              <span class="terminal-language">DL</span>
+            </div>
+            <div class="editor-input">
+              <span class="prompt" aria-hidden="true">❯</span>
+              <label class="sr-only" for="command-input">Nhập lệnh mô phỏng</label>
+              <textarea id="command-input" rows="3" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="request P2 1,0,2" aria-describedby="command-hint"></textarea>
+            </div>
+            <div class="editor-footer"><span id="command-hint">Enter để thực thi · ↑↓ lịch sử · Shift+Enter nhiều dòng</span></div>
+            <button type="submit" class="button primary execute-button"><svg><use href="#i-play"/></svg>Thực thi lệnh<kbd>↵</kbd></button>
+          </form>
+          <p class="command-feedback" id="command-feedback" role="status" aria-live="polite">Sẵn sàng nhận lệnh.</p>
+
+          <div class="section-label">THAO TÁC NHANH</div>
+          <div class="quick-actions" id="quick-actions"></div>
+
+          <div class="command-reference">
+            <div class="reference-heading"><span>Lệnh mẫu</span><button class="text-button" data-action="help">Xem cú pháp</button></div>
+            <div id="command-examples"></div>
+          </div>
+
+          <div class="tip" id="control-tip"></div>
+        </div>
+      </section>
+
+      <!-- BÊN PHẢI: ĐỒ THỊ MÔ PHỎNG & PHÂN TÍCH -->
+      <div class="results-column">
+        <section class="panel graph-panel" aria-labelledby="graph-title">
+          <div class="panel-heading">
+            <h2 id="graph-title"><svg><use href="#i-grid"/></svg>Đồ thị cấp phát tài nguyên (RAG)</h2>
+            <div id="graph-header-actions" class="graph-header-actions"></div>
+          </div>
+          <div class="graph-toolbar" id="graph-toolbar"></div>
+          <div class="graph-viewport" id="graph-stage" tabindex="0"></div>
+          <div class="graph-inspector" id="graph-inspector"></div>
+        </section>
+
+        <section class="panel analysis-panel" id="analysis-section" aria-labelledby="analysis-title">
+          <div class="panel-heading">
+            <h2 id="analysis-title"><svg><use href="#i-shield"/></svg>Phân tích &amp; 4 điều kiện Coffman</h2>
+            <div id="analysis-actions"></div>
+          </div>
+          <div id="analysis-result" aria-live="polite"></div>
+        </section>
+
+        <section class="panel extra-panel" id="extra-section"></section>
+
+        <section class="panel activity-panel" id="activity" aria-labelledby="activity-title">
+          <div class="panel-heading">
+            <h2 id="activity-title"><svg><use href="#i-clock"/></svg>Nhật ký lệnh<span class="count-badge" id="log-count">0</span></h2>
+            <button class="text-button muted" data-action="clear-logs">Xóa nhật ký</button>
+          </div>
+          <div class="log-list" id="log-list" role="log" aria-live="polite" aria-relevant="additions"></div>
+        </section>
+      </div>
+    </div>
+
+    <footer class="page-footer">
+      <span><strong>Project 1</strong> · Mô phỏng Xử lý Bế tắc</span>
+      <span>HTML / CSS / JavaScript</span>
+    </footer>
+  </main>
+
+  <dialog id="app-dialog" aria-labelledby="dialog-title">
+    <div class="dialog-heading">
+      <div>
+        <div class="eyebrow">PROJECT 1</div>
+        <h2 id="dialog-title"></h2>
+      </div>
+      <button class="icon-button" data-action="close-dialog" aria-label="Đóng"><svg><use href="#i-close"/></svg></button>
+    </div>
+    <div id="dialog-content"></div>
+  </dialog>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
